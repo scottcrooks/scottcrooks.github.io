@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://scottcrooks.dev/sitemap-index.xml
