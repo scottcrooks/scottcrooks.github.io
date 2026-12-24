@@ -1,11 +1,24 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Hello World</title>
-  </head>
-  <body>
-    Hello World
-  </body>
-</html>
+---
+import PostSummary from '../components/PostSummary.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { SITE_TITLE } from '../consts';
+import { getBlogPosts } from '../posts';
+
+const recent = (await getBlogPosts(import.meta.env.DEV)).slice(0, 4);
+---
+<SiteLayout>
+	<div class="home-page">
+		<header class="intro">
+			<h1>{SITE_TITLE}<span aria-hidden="true">.</span></h1>
+		</header>
+		<section class="writing-feed" aria-labelledby="latest-writing">
+			<div class="section-line">
+				<h2 id="latest-writing">Writing</h2>
+				<a class="inline-link" href="/blog/">Browse the archive <span aria-hidden="true">→</span></a>
+			</div>
+			{recent.map((post, index) => <PostSummary {post} lead={index === 0} />)}
+			{recent.length === 0 && <p class="empty">No articles yet.</p>}
+			{recent.length > 0 && <div class="feed-end"><a class="inline-link" href="/blog/">View all writing <span aria-hidden="true">→</span></a></div>}
+		</section>
+	</div>
+</SiteLayout>

@@ -1,0 +1,70 @@
+---
+import FormattedDate from '../../components/FormattedDate.astro';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { getBlogPosts, postPath } from '../../posts';
+
+const posts = await getBlogPosts(import.meta.env.DEV);
+const years = Map.groupBy(posts, ({ data }) => data.pubDate.getUTCFullYear());
+const topics = [...new Set(posts.flatMap(({ data }) => data.topic ? [data.topic] : []))].sort();
+---
+<SiteLayout title="Writing">
+	<div class="archive-page">
+		<header class="archive-heading">
+			<h1>Writing<span aria-hidden="true">.</span></h1>
+			<p>All articles and notes, organized by publication date.</p>
+		</header>
+		{topics.length > 0 && (
+			<div class="archive-filter" role="group" aria-label="Filter articles by topic" hidden>
+				<button type="button" data-topic-filter="" aria-pressed="true">All writing</button>
+				{topics.map((topic) => <button type="button" data-topic-filter={topic} aria-pressed="false">{topic}</button>)}
+			</div>
+		)}
+		{posts.length === 0 && <p class="empty">No articles yet.</p>}
+		{[...years].map(([year, entries]) => (
+			<section class="archive-group" data-archive-group aria-labelledby={`year-${year}`}>
+				<div class="archive-year">
+					<h2 id={`year-${year}`}>{year}</h2>
+					<span data-article-count aria-live="polite">{entries.length} {entries.length === 1 ? 'article' : 'articles'}</span>
+				</div>
+				<div class="archive-list">
+					{entries.map((post) => (
+						<article data-archive-post data-topic={post.data.topic}>
+							<FormattedDate date={post.data.pubDate} format="month-day" />
+							<a href={postPath(post.id)}>{post.data.title}</a>
+							{post.data.topic && <span>{post.data.topic}</span>}
+						</article>
+					))}
+				</div>
+			</section>
+		))}
+	</div>
+</SiteLayout>
+
+<script>
+	const filters = document.querySelector<HTMLElement>('.archive-filter');
+	const groups = document.querySelectorAll<HTMLElement>('[data-archive-group]');
+
+	if (filters) {
+		filters.hidden = false;
+		const buttons = filters.querySelectorAll<HTMLButtonElement>('[data-topic-filter]');
+		for (const button of buttons) {
+			button.addEventListener('click', () => {
+				const topic = button.dataset.topicFilter;
+				for (const candidate of buttons) {
+					candidate.setAttribute('aria-pressed', String(candidate === button));
+				}
+
+				for (const group of groups) {
+					let count = 0;
+					for (const post of group.querySelectorAll<HTMLElement>('[data-archive-post]')) {
+						post.hidden = Boolean(topic) && post.dataset.topic !== topic;
+						if (!post.hidden) count++;
+					}
+					group.hidden = count === 0;
+					const countLabel = group.querySelector('[data-article-count]');
+					if (countLabel) countLabel.textContent = `${count} ${count === 1 ? 'article' : 'articles'}`;
+				}
+			});
+		}
+	}
+</script>

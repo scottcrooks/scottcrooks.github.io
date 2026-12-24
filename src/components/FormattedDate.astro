@@ -1,0 +1,15 @@
+---
+interface Props {
+	date: Date;
+	format?: 'short' | 'long' | 'month-day';
+}
+
+const { date, format = 'short' } = Astro.props;
+const label = new Intl.DateTimeFormat(format === 'month-day' ? 'en-US' : 'en-GB', {
+	day: 'numeric',
+	month: format === 'long' ? 'long' : 'short',
+	year: format === 'month-day' ? undefined : 'numeric',
+	timeZone: 'UTC',
+}).format(date);
+---
+<time datetime={date.toISOString()}>{label}</time>

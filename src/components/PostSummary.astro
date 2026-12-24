@@ -1,0 +1,31 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import FormattedDate from './FormattedDate.astro';
+import { postPath } from '../posts';
+
+interface Props {
+	post: CollectionEntry<'blog'>;
+	lead: boolean;
+}
+
+const { post, lead } = Astro.props;
+const { title, description, pubDate, topic, readingMinutes } = post.data;
+const href = postPath(post.id);
+---
+<article class:list={[lead ? 'lead-post' : 'feed-post']}>
+	<div class="post-side">
+		<FormattedDate date={pubDate} />
+		{topic && <span>{topic}</span>}
+	</div>
+	<div class="post-main">
+		<h3><a class:list={['article-title', { 'lead-title': lead }]} {href}>{title}</a></h3>
+		<p>{description}</p>
+		{(readingMinutes || lead) && (
+			<div class="post-bottom">
+				{readingMinutes && <span>{readingMinutes} min read</span>}
+				{lead && <a class="inline-link" {href} aria-label={`Read article: ${title}`}>Read article <span aria-hidden="true">→</span></a>}
+			</div>
+		)}
+	</div>
+	{!lead && <span class="post-arrow" aria-hidden="true">↗</span>}
+</article>

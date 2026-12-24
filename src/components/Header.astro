@@ -1,0 +1,11 @@
+---
+const path = Astro.url.pathname;
+const writing = path === '/blog' || path.startsWith('/blog/');
+---
+<header class="site-header">
+	<a class="wordmark" href="/" aria-label="Scott Crooks home">scottcrooks.dev</a>
+	<nav aria-label="Main navigation">
+		<a href="/blog/" aria-current={writing ? 'page' : undefined}>Writing</a>
+		<a href="/rss.xml">RSS <span aria-hidden="true">↗</span></a>
+	</nav>
+</header>

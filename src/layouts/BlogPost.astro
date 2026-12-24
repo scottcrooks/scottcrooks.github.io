@@ -1,0 +1,56 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import SiteLayout from './SiteLayout.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+import { SITE_TITLE } from '../consts';
+
+interface Props {
+	post: CollectionEntry<'blog'>['data'];
+	headings: { depth: number; slug: string; text: string }[];
+}
+
+const { post, headings } = Astro.props;
+const { title, description, pubDate, updatedDate, heroImage, topic, readingMinutes } = post;
+const sections = headings.filter(({ depth }) => depth === 2);
+---
+<SiteLayout {title} {description} image={heroImage}>
+	<article class="article-page">
+		<a class="back-link" href="/blog/">← All writing</a>
+		<header class="article-header">
+			{topic && <div class="article-kicker">{topic}</div>}
+			<h1>{title}</h1>
+			<p class="deck">{description}</p>
+			<div class="article-byline">
+				<strong>{SITE_TITLE}</strong>
+				<div class="byline-data">
+					<FormattedDate date={pubDate} format="long" />
+					{readingMinutes && <><span aria-hidden="true">·</span><span>{readingMinutes} min read</span></>}
+				</div>
+				{updatedDate && <span>Updated <FormattedDate date={updatedDate} /></span>}
+			</div>
+		</header>
+		<div class:list={['article-layout', { 'has-contents': sections.length > 0 }]}>
+			<div class="prose">
+				{heroImage && <Image src={heroImage} alt="" />}
+				<slot />
+				<div class="article-end">
+					<span>{SITE_TITLE}</span>
+					<a class="inline-link" href="/blog/">More writing <span aria-hidden="true">→</span></a>
+				</div>
+			</div>
+			{sections.length > 0 && (
+				<nav class="article-sidebar" aria-label="On this page">
+					<div class="contents-title">On this page</div>
+					{sections.map(({ slug, text }) => <a href={`#${slug}`}>{text}</a>)}
+					<div class="sidebar-rule"></div>
+					{topic && <span class="sidebar-topic">{topic}</span>}
+					<div class="sidebar-date">
+						<FormattedDate date={pubDate} />
+						{readingMinutes && <><br />{readingMinutes} min read</>}
+					</div>
+				</nav>
+			)}
+		</div>
+	</article>
+</SiteLayout>
